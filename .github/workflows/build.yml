@@ -26,9 +26,7 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
+        uses: android-actions/setup-android@v3
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,16 +35,24 @@ jobs:
 
       - name: Extract Android project
         run: |
-          mkdir -p project
-          unzip -o BUDGET_PRO_AI_2.2_GitHub.zip -d project
+          mkdir extracted
+          unzip -q BUDGET_PRO_AI_2.2_GitHub.zip -d extracted
+          echo "Project files:"
+          find extracted -maxdepth 4 -type f | head -100
+          BUILD_FILE=$(find extracted -type f \( -name build.gradle.kts -o -name build.gradle \) | head -1)
+          if [ -z "$BUILD_FILE" ]; then
+            echo "Gradle build file not found"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$BUILD_FILE")" >> $GITHUB_ENV
 
       - name: Build APK
         run: |
-          gradle -p project --no-daemon :app:assembleDebug
+          gradle -p "$PROJECT_DIR" --no-daemon :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: BUDGET-PRO-AI-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
