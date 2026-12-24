@@ -38,7 +38,7 @@ jobs:
       - name: Extract Android project
         run: |
           mkdir -p project
-          unzip -o BUDGET_PRO_AI_2.1_GitHub.zip -d project
+          unzip -o BUDGET_PRO_AI_2.2_GitHub.zip -d project
 
       - name: Build APK
         run: |
